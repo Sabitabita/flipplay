@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Media extends Model
 {
-    protected $fillable = ['title', 'type', 'genre', 'release_year'];
+    protected $fillable = [
+        'title',
+        'type',
+        'genre',
+        'release_year',
+        'file_path',
+    ];
 
     public function users(): BelongsToMany
     {

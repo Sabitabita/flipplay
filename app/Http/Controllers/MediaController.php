@@ -6,6 +6,7 @@ use App\Http\Requests\StoreMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -22,7 +23,13 @@ class MediaController extends Controller
 
     public function store(StoreMediaRequest $request)
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->response()
@@ -38,13 +45,27 @@ class MediaController extends Controller
 
     public function update(StoreMediaRequest $request, Media $medium)
     {
-        $medium->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            if ($medium->file_path && Storage::disk('public')->exists($medium->file_path)) {
+                Storage::disk('public')->delete($medium->file_path);
+            }
+
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        }
+
+        $medium->update($data);
 
         return new MediaResource($medium);
     }
 
     public function destroy(Media $medium)
     {
+        if ($medium->file_path && Storage::disk('public')->exists($medium->file_path)) {
+            Storage::disk('public')->delete($medium->file_path);
+        }
+
         $medium->delete();
 
         return response()->json([
