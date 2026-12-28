@@ -39,7 +39,10 @@ Route::middleware('auth:api')->group(function () {
     });
 
     // Endpoint user login
-    Route::get('/users/{user}', [UserController::class, 'show']);
-    Route::post('/users/{user}/collection', [UserController::class, 'addToCollection']);
-    Route::delete('/users/{user}/collection/{medium}', [UserController::class, 'removeFromCollection']);
+
+// Endpoint koleksi pribadi user
+Route::get('/me/collection', [UserController::class, 'show']);
+Route::post('/me/collection', [UserController::class, 'addToCollection']);
+Route::delete('/me/collection/{medium}', [UserController::class, 'removeFromCollection']);
+
 });

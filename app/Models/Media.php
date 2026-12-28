@@ -13,6 +13,10 @@ class Media extends Model
         'genre',
         'release_year',
         'file_path',
+        'description',
+        'rating',
+        'episodes',
+        'image_url',
     ];
 
     public function users(): BelongsToMany

@@ -10,16 +10,22 @@ use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
-    public function index(Request $request)
-    {
-        $query = Media::query();
 
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
+public function index(Request $request)
+{
+    $query = Media::query();
 
-        return MediaResource::collection($query->paginate(10));
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->search . '%');
     }
+
+    $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
+
+    return MediaResource::collection(
+        $query->orderBy('id')->paginate($perPage)
+    );
+}
+
 
     public function store(StoreMediaRequest $request)
     {

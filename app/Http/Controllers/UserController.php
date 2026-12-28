@@ -4,27 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
 use App\Models\Media;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public function show(User $user)
+    // Melihat koleksi milik akun yang sedang login
+    public function show(Request $request)
     {
+        $user = $request->user();
         $user->load('media');
 
         return new UserResource($user);
     }
 
-    public function addToCollection(Request $request, User $user)
+    // Menambahkan anime ke koleksi pribadi
+    public function addToCollection(Request $request)
     {
         $validated = $request->validate([
             'media_id' => ['required', 'integer', 'exists:media,id'],
         ]);
 
+        $user = $request->user();
+
         if ($user->media()->where('media_id', $validated['media_id'])->exists()) {
             return response()->json([
-                'message' => 'Media sudah ada di koleksi pengguna',
+                'message' => 'Anime sudah ada di koleksi kamu.',
             ], 409);
         }
 
@@ -32,18 +36,23 @@ class UserController extends Controller
         $user->load('media');
 
         return response()->json([
-            'message' => 'Media berhasil ditambahkan ke koleksi',
+            'message' => 'Anime berhasil ditambahkan ke koleksi.',
             'data' => new UserResource($user),
         ], 200);
     }
 
-    public function removeFromCollection(User $user, Media $medium)
-    {
+    // Menghapus anime dari koleksi pribadi
+    public function removeFromCollection(
+        Request $request,
+        Media $medium
+    ) {
+        $user = $request->user();
+
         $user->media()->detach($medium->id);
         $user->load('media');
 
         return response()->json([
-            'message' => 'Media berhasil dihapus dari koleksi',
+            'message' => 'Anime berhasil dihapus dari koleksi.',
             'data' => new UserResource($user),
         ], 200);
     }
