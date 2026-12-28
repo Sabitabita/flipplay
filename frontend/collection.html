@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay - Koleksi Saya</title>
+  <link rel="stylesheet" href="./style.css?v=4">
+</head>
+<body>
+  <nav>
+    <a href="./index.html">Beranda</a>
+    <a href="./collection.html">Koleksi Saya</a>
+    <a id="creator-studio-menu" class="hidden" href="./creator-studio.html">Creator Studio</a>
+    <a id="login-link" href="./login.html">Login</a>
+    <button id="logout-btn" class="hidden" type="button">Logout</button>
+  </nav>
+
+  <main>
+    <h1>Koleksi Saya</h1>
+    <p id="collection-status">Memuat koleksi...</p>
+    <section id="collection-list" class="grid"></section>
+  </main>
+
+  <script type="module">
+    import { renderNavigation, logout } from './js/auth.js';
+    import { loadCollection } from './js/collection.js';
+
+    renderNavigation();
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      window.location.replace('./login.html');
+    } else {
+      document.querySelector('#login-link')?.classList.add('hidden');
+      document.querySelector('#logout-btn')?.classList.remove('hidden');
+      document.querySelector('#logout-btn')?.addEventListener('click', logout);
+
+      loadCollection();
+    }
+  </script>
+</body>
+</html>

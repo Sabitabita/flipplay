@@ -31,6 +31,9 @@ class StoreMediaRequest extends FormRequest
             'genre' => [$isPartialUpdate ? 'sometimes' : 'required', 'string', 'max:100'],
             'release_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'file_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'rating' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'episodes' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

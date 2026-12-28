@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Studio - FlipPlay</title>
+  <link rel="stylesheet" href="./style.css?v=5">
+</head>
+<body>
+  <nav>
+    <a href="./index.html">Beranda</a>
+    <a id="creator-studio-menu" href="./creator-studio.html">Creator Studio</a>
+    <span id="role-badge" class="role-badge">Role: creator</span>
+    <button id="logout-btn" type="button">Logout</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Creator Studio</h1>
+        <p id="status-message"></p>
+      </div>
+    </div>
+
+    <div class="studio-layout">
+      <section class="card">
+        <h2>Tambah Konten</h2>
+        <form id="media-form">
+          <div class="form-group">
+            <label for="title">Judul</label>
+            <input id="title" name="title" type="text" required />
+            <div id="error-title" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="type">Jenis Media</label>
+            <select id="type" name="type" required>
+              <option value="">-- Pilih Jenis Media --</option>
+              <option value="anime">Anime</option>
+              <option value="comic">Komik / Manga</option>
+            </select>
+            <div id="error-type" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <input id="genre" name="genre" type="text"
+              placeholder="mis. romance, action, slice of life" />
+            <div id="error-genre" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Deskripsi</label>
+            <textarea id="description" name="description"></textarea>
+            <div id="error-description" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="rating">Rating (0–10, opsional)</label>
+            <input id="rating" name="rating" type="number"
+              min="0" max="10" step="0.1" />
+            <div id="error-rating" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="episodes">Jumlah Episode (opsional)</label>
+            <input id="episodes" name="episodes" type="number" min="1" />
+            <div id="error-episodes" class="error-text"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="file_path">File Cover / Gambar</label>
+            <input id="file_path" name="file_path" type="file" accept="image/*" />
+            <div id="error-file_path" class="error-text"></div>
+          </div>
+
+          <div id="error-general" class="error-text"></div>
+          <button id="media-submit" type="submit" class="btn-full">Simpan</button>
+        </form>
+      </section>
+
+      <section>
+        <div id="media-list" class="media-grid"></div>
+        <div id="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuth, renderNavigation, logout } from './js/auth.js';
+    import {
+      loadMediaList,
+      createMedia,
+      updateMedia,
+      clearFieldErrors
+    } from './js/media.js';
+
+    if (requireAuth(['creator', 'admin'])) {
+      renderNavigation();
+
+      document.querySelector('#logout-btn')?.addEventListener('click', async () => {
+        await logout();
+      });
+
+      const form = document.querySelector('#media-form');
+      const formHeading = form?.closest('section')?.querySelector('h2');
+      const submitBtn = form?.querySelector('button[type="submit"]');
+
+      let editingId = null;
+
+      let cancelEditBtn = document.querySelector('#cancel-edit-btn');
+
+      if (!cancelEditBtn && submitBtn) {
+        cancelEditBtn = document.createElement('button');
+        cancelEditBtn.id = 'cancel-edit-btn';
+        cancelEditBtn.type = 'button';
+        cancelEditBtn.textContent = 'Batal Edit';
+        cancelEditBtn.classList.add('hidden');
+        cancelEditBtn.style.marginLeft = '8px';
+        submitBtn.insertAdjacentElement('afterend', cancelEditBtn);
+      }
+
+      function resetFormMode() {
+        editingId = null;
+        form?.reset();
+        clearFieldErrors(form);
+
+        if (formHeading) formHeading.textContent = 'Tambah Konten';
+        if (submitBtn) submitBtn.textContent = 'Simpan';
+
+        cancelEditBtn?.classList.add('hidden');
+      }
+
+      function enterEditMode(item) {
+        editingId = item.id;
+
+        if (form) {
+          if (form.title) form.title.value = item.title || '';
+          if (form.type) form.type.value = item.type || '';
+          if (form.genre) form.genre.value = item.genre || '';
+          if (form.description) form.description.value = item.description || '';
+          if (form.rating) form.rating.value = item.rating ?? '';
+          if (form.episodes) form.episodes.value = item.episodes ?? '';
+          if (form.file_path) form.file_path.value = '';
+
+          clearFieldErrors(form);
+        }
+
+        if (formHeading) formHeading.textContent = `Edit Konten #${item.id}`;
+        if (submitBtn) submitBtn.textContent = 'Update';
+
+        cancelEditBtn?.classList.remove('hidden');
+
+        form?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+
+      function refreshList() {
+        return loadMediaList({
+          listSelector: '#media-list',
+          statusSelector: '#status-message',
+          paginationSelector: '#pagination',
+          showActions: true,
+          onEdit: enterEditMode,
+          onDeleted: () => {
+            if (editingId !== null) resetFormMode();
+            refreshList();
+          },
+        });
+      }
+
+      cancelEditBtn?.addEventListener('click', resetFormMode);
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (editingId !== null) {
+          await updateMedia(form, editingId, () => {
+            resetFormMode();
+            refreshList();
+          });
+        } else {
+          await createMedia(form, () => {
+            refreshList();
+          });
+        }
+      });
+
+      refreshList();
+    }
+  </script>
+</body>
+</html>

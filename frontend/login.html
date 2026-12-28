@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - FlipPlay</title>
+  <link rel="stylesheet" href="./style.css?v=5">
+</head>
+<body>
+  <div class="auth-topbar">
+    <a href="./index.html" class="catalog-pill">Jelajahi Katalog Publik</a>
+  </div>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header-center">
+        <h1>Login FlipPlay</h1>
+        <p class="auth-subtitle">Selamat datang di FlipPlay. Silahkan masuk untuk melanjutkan</p>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <div id="error-email" class="error-text"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <div id="error-password" class="error-text"></div>
+        </div>
+
+        <div id="error-general" class="error-text"></div>
+        <button id="login-submit" type="submit" class="btn-full">Masuk</button>
+      </form>
+
+      <div class="auth-footer-center">
+        <span>Belum punya akun? <a href="./register.html">Daftar di sini</a></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { login, redirectIfAuthenticated } from './js/auth.js';
+
+    redirectIfAuthenticated();
+
+    const loginForm = document.querySelector('#login-form');
+    const loginBtn = document.querySelector('#login-submit');
+    const generalErrorEl = document.querySelector('#error-general');
+
+    function clearAuthFields(form) {
+      form.querySelectorAll('[id^="error-"]').forEach((el) => {
+        el.textContent = '';
+      });
+    }
+
+    function showAuthFieldErrors(form, errors = {}) {
+      Object.entries(errors).forEach(([field, messages]) => {
+        const el = form.querySelector(`#error-${field}`);
+        if (el && Array.isArray(messages) && messages.length > 0) {
+          el.textContent = messages[0];
+        }
+      });
+    }
+
+    loginForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearAuthFields(loginForm);
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Memproses...';
+
+      try {
+        const email = loginForm.email.value.trim();
+        const password = loginForm.password.value;
+        await login(email, password);
+        window.location.replace('./index.html');
+      } catch (error) {
+        if (error.status === 422 && error.body?.errors) {
+          showAuthFieldErrors(loginForm, error.body.errors);
+        } else if (generalErrorEl) {
+          generalErrorEl.textContent = error.message || 'Login gagal.';
+        }
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Masuk';
+      }
+    });
+  </script>
+</body>
+</html>

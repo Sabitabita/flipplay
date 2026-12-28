@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay - Katalog</title>
+  <link rel="stylesheet" href="./style.css?v=4">
+</head>
+<body>
+
+  <nav>
+    <a href="./index.html">Beranda</a>
+    <a id="collection-menu" class="hidden" href="./collection.html">
+      Koleksi Saya
+    </a>
+    <a id="creator-studio-menu" class="hidden" href="./creator-studio.html">
+      Creator Studio
+    </a>
+    <a id="login-link" href="./login.html">Login</a>
+    <button id="logout-btn" class="hidden" type="button">
+      Logout
+    </button>
+  </nav>
+
+  <main>
+    <h1>Katalog FlipPlay</h1>
+    <p id="status-message"></p>
+
+    <section id="media-list" class="grid"></section>
+
+    <div id="pagination"></div>
+  </main>
+
+  <script type="module">
+    import { renderNavigation, logout } from './js/auth.js';
+    import { loadMediaList } from './js/media.js';
+
+    renderNavigation();
+
+    const token = localStorage.getItem('token');
+
+    const loginLink = document.querySelector('#login-link');
+    const logoutBtn = document.querySelector('#logout-btn');
+    const collectionMenu = document.querySelector('#collection-menu');
+
+    if (token) {
+      loginLink?.classList.add('hidden');
+      logoutBtn?.classList.remove('hidden');
+      collectionMenu?.classList.remove('hidden');
+
+      logoutBtn?.addEventListener('click', logout);
+    } else {
+      loginLink?.classList.remove('hidden');
+      logoutBtn?.classList.add('hidden');
+      collectionMenu?.classList.add('hidden');
+    }
+
+    loadMediaList({
+      listSelector: '#media-list',
+      statusSelector: '#status-message',
+      paginationSelector: '#pagination',
+      showActions: false,
+    });
+  </script>
+
+</body>
+</html>
